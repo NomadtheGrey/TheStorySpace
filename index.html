@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>The Story Space</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#f4f1ea; --panel:#fffdf8; --panel2:#ece7db; --ink:#22201b; --ink2:#5c574c;
+        --line:#d8d2c2; --accent:#b3541e; --accent-ink:#fff;
+        --author:#b3541e; --character:#1f7a6d; --reader:#7a4a8c;
+        --good:#1f7a6d; --shadow:0 1px 3px rgba(30,25,15,.12), 0 6px 18px rgba(30,25,15,.07);
+        --chip:#ece7db; --chip-on:#22201b; --chip-on-ink:#fffdf8;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#171512; --panel:#221f1b; --panel2:#2c2823;
+          --ink:#f0ead9; --ink2:#b8b09e; --line:#3d382f; --accent:#e07b3f;
+          --author:#e07b3f; --character:#3fbfa9; --reader:#c79bd8;
+          --shadow:0 1px 3px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.3);
+          --chip:#2c2823; --chip-on:#f0ead9; --chip-on-ink:#171512;
+        }
+      }
+      html{ scroll-behavior:smooth; }
+      body{ margin:0; background:var(--bg); color:var(--ink);
+        font-family:"IBM Plex Sans", system-ui, -apple-system, sans-serif; font-size:16px; line-height:1.5; }
+      .wrap{ max-width:1180px; margin:0 auto; padding:20px 16px 56px; }
+      h1{ font-family:"IBM Plex Serif", Georgia, serif; font-weight:600; font-size:clamp(1.7rem,4.5vw,2.6rem);
+        line-height:1.12; margin:6px 0 8px; }
+      .lede{ color:var(--ink2); max-width:68ch; margin:0 0 4px; font-size:1.02rem; }
+      .lede strong{ color:var(--ink); }
+      h2{ font-family:"IBM Plex Serif", Georgia, serif; font-size:1.35rem; margin:0 0 4px; }
+      h3{ font-size:.95rem; margin:0 0 2px; letter-spacing:.01em; }
+      .sub{ color:var(--ink2); font-size:.92rem; margin:0 0 14px; max-width:72ch; }
+      section{ margin-top:34px; }
+      .panel{ background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); }
+
+      /* presets */
+      .preset-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+      .preset-row .lbl{ width:100%; font-size:.82rem; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--ink2); }
+      button{ font:inherit; cursor:pointer; border-radius:8px; border:1px solid var(--line);
+        background:var(--panel); color:var(--ink); padding:8px 14px; font-weight:500; }
+      button:hover{ border-color:var(--ink2); }
+      button.primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:600; }
+      button.primary:hover{ filter:brightness(1.08); }
+      .preset-btn{ background:var(--chip); border-color:transparent; font-size:.92rem; }
+      .preset-btn.active{ background:var(--chip-on); color:var(--chip-on-ink); }
+
+      /* wheels */
+      .wheels{ display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:16px; margin-top:16px; }
+      .wheel-card{ padding:18px 18px 16px; position:relative; overflow:hidden; }
+      .wheel-card::before{ content:""; position:absolute; inset:0 0 auto 0; height:5px; background:var(--pc); }
+      .wheel-head{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+      .wheel-head .name-wrap{ display:flex; align-items:center; gap:9px; }
+      .wheel-head h3{ font-size:1.15rem; font-family:"IBM Plex Serif", Georgia, serif; }
+      .wheel-head .who{ color:var(--ink2); font-size:.82rem; text-align:right; }
+      .state-tag{ font-size:.68rem; font-weight:700; letter-spacing:.09em; padding:3px 9px; border-radius:999px;
+        background:var(--pc); color:#fff; white-space:nowrap; }
+      .wheel-svg{ display:block; margin:10px auto 4px; width:min(250px,72vw); height:auto; }
+      .wheel-svg .seg{ cursor:pointer; stroke:var(--panel); stroke-width:2; transition:opacity .15s, filter .15s; }
+      .wheel-svg .seg:hover{ filter:brightness(1.12); }
+      .wheel-svg .seg.sel{ stroke:var(--ink); stroke-width:3.5; }
+      .wheel-svg .seg.dim{ opacity:.38; }
+      .wheel-svg text{ font-family:"IBM Plex Sans", sans-serif; font-size:12.5px; font-weight:600; fill:#fff;
+        text-anchor:middle; pointer-events:none; paint-order:stroke; stroke:rgba(0,0,0,.28); stroke-width:2.5px; }
+      .dartpin{ pointer-events:none; }
+      .feeling-now{ text-align:center; margin:6px 0 2px; }
+      .feeling-now .big{ font-family:"IBM Plex Serif", Georgia, serif; font-size:1.5rem; font-weight:600; text-transform:capitalize; }
+      .feeling-now .core-note{ color:var(--ink2); font-size:.85rem; }
+      .wheel-actions{ display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap; }
+      .zoom{ margin-top:14px; border-top:1px dashed var(--line); padding-top:12px; display:none; }
+      .zoom.open{ display:block; }
+      .zoom label{ display:block; font-size:.8rem; font-weight:600; color:var(--ink2); margin:8px 0 3px; }
+      select{ font:inherit; width:100%; padding:7px 9px; border-radius:8px; border:1px solid var(--line);
+        background:var(--panel); color:var(--ink); }
+      .zoom-toggle{ background:none; border:none; color:var(--pc); font-weight:600; padding:6px 4px; font-size:.9rem; }
+      .zoom-toggle:hover{ text-decoration:underline; border:none; }
+      .wheel-btn-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; align-items:center; }
+
+      /* sentence */
+      .sentence-panel{ padding:22px 22px 18px; margin-top:16px; border-top:5px solid var(--accent); }
+      .sentence{ font-family:"IBM Plex Serif", Georgia, serif; font-size:clamp(1.25rem,3.2vw,1.7rem);
+        line-height:1.45; font-weight:500; margin:0; }
+      .sentence b{ font-weight:600; }
+      .genre{ margin-top:14px; padding:12px 14px; background:var(--panel2); border-radius:8px; font-size:.98rem; }
+      .genre .g-name{ font-weight:700; }
+      .traj-line{ margin-top:10px; color:var(--ink2); font-size:.92rem; }
+      .sentence-actions{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+      .copied{ color:var(--good); font-weight:600; font-size:.9rem; align-self:center; }
+
+      /* path / conflict / ending */
+      .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+      @media (max-width:760px){ .grid2{ grid-template-columns:1fr; } }
+      .box{ padding:18px; }
+      .chips{ display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+      .chip{ background:var(--chip); border:1px solid transparent; border-radius:999px; padding:7px 13px; font-size:.9rem; min-height:2.25rem; }
+      .chip.on{ background:var(--chip-on); color:var(--chip-on-ink); }
+      .field label{ display:block; font-size:.82rem; font-weight:600; color:var(--ink2); margin:12px 0 4px; }
+      .field label:first-child{ margin-top:2px; }
+      .transmute{ display:flex; align-items:flex-end; gap:8px; }
+      .transmute .field{ flex:1; }
+      .transmute .arrow{ font-size:1.3rem; font-weight:700; color:var(--accent); padding-bottom:8px; }
+      .note{ font-size:.88rem; color:var(--ink2); margin-top:10px; }
+      .note em{ color:var(--ink); }
+
+      /* spectra */
+      .cluster{ padding:18px; margin-top:14px; }
+      .cluster-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; margin-bottom:6px; }
+      .cluster-head h3{ font-family:"IBM Plex Serif", Georgia, serif; font-size:1.12rem; }
+      .cluster-head .why{ color:var(--ink2); font-size:.88rem; }
+      .dial{ padding:12px 0 10px; border-top:1px dashed var(--line); }
+      .dial:first-of-type{ border-top:none; }
+      .dial-top{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
+      .dial-name{ font-weight:600; }
+      .dial-val{ font-weight:600; color:var(--accent); font-size:.95rem; text-align:right; }
+      .dial-badge{ display:inline-block; font-size:.75rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+        background:var(--panel2); border:1px solid var(--line); border-radius:999px; padding:2px 9px; margin-left:8px; color:var(--ink2); vertical-align:middle; }
+      input[type="range"]{ width:100%; accent-color:var(--accent); height:2.25rem; cursor:pointer; }
+      .dial-ends{ display:flex; justify-content:space-between; color:var(--ink2); font-size:.82rem; margin-top:-4px; }
+      .dial-desc{ color:var(--ink2); font-size:.88rem; margin-top:5px; }
+
+      /* summary */
+      .summary-panel{ padding:22px; border-top:5px solid var(--accent); }
+      .sum-sentence{ font-family:"IBM Plex Serif", Georgia, serif; font-size:clamp(1.15rem,2.8vw,1.45rem);
+        line-height:1.45; font-weight:500; margin:0; }
+      .sum-genre{ margin-top:12px; font-size:.98rem; }
+      .sum-genre .g-name{ font-weight:700; }
+      .sum-sec{ margin-top:20px; }
+      .sum-sec > h3{ font-family:"IBM Plex Serif", Georgia, serif; font-size:1.08rem; margin-bottom:4px; }
+      .sum-line{ display:flex; gap:12px; padding:6px 0; border-top:1px dashed var(--line); font-size:.95rem; flex-wrap:wrap; }
+      .sum-line .k{ font-weight:600; min-width:168px; }
+      .sum-cluster{ font-weight:700; font-size:.8rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ink2); margin:12px 0 2px; }
+      .sum-cluster:first-of-type{ margin-top:4px; }
+
+      footer{ margin-top:36px; color:var(--ink2); font-size:.88rem; border-top:1px solid var(--line); padding-top:14px; }
+      @media (prefers-reduced-motion: no-preference){
+        .wheel-svg.spinning{ animation:wob .12s linear infinite; }
+        @keyframes wob{ 0%{transform:rotate(-1.2deg)} 50%{transform:rotate(1.2deg)} 100%{transform:rotate(-1.2deg)} }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>The Story Space</h1>
+      <p class="lede">Three people react to the same story: the <strong>Author</strong> telling it, the <strong>Character</strong> living it, the <strong>Reader</strong> watching it. Each one gets a position in the space — a point on the feelings wheel — and each one moves through time. Throw darts at the first set of wheels for where they <strong>start</strong>, at the second set for where they <strong>end up</strong>, set what they collide with and how the story lands, then read the whole throw in the summary at the bottom. <strong>The gaps between the three feelings are where the genre lives.</strong></p>
+
+      <div class="preset-row" id="presets">
+        <span class="lbl">Start from a known throw</span>
+      </div>
+
+      <section aria-label="Where they start">
+        <h2>Where they start</h2>
+        <p class="sub">The beginning state — one dart per person. Darts land on the 7 core feelings by default: 343 combinations, not half a million. Zoom a wheel into its middle and outer rings only when a combo looks alive.</p>
+        <div class="wheels" id="wheels"></div>
+        <div class="wheel-btn-row">
+          <button class="primary" id="throwAll" type="button">Throw all three darts</button>
+        </div>
+      </section>
+
+      <section aria-label="The read-back">
+        <div class="panel sentence-panel">
+          <p class="sentence" id="sentence"></p>
+          <div class="genre" id="genre"></div>
+          <p class="traj-line" id="trajLine"></p>
+          <div class="sentence-actions">
+            <button type="button" id="copyBtn">Copy the sentence</button>
+            <span class="copied" id="copied" hidden>Copied.</span>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Where they end up">
+        <h2>Where they end up</h2>
+        <p class="sub">The beginning state has a twin: where each of the three lands when the story closes. Same wheels, same rings, same custom words — nothing held back. Leave an ending wheel matching its start and that party doesn't move; set it somewhere else and you've drawn their arc.</p>
+        <div class="wheels" id="endWheels"></div>
+        <div class="wheel-btn-row">
+          <button class="primary" id="throwEnd" type="button">Throw the ending darts</button>
+          <button type="button" id="matchStart">Match the start — nobody moves</button>
+        </div>
+      </section>
+
+      <section aria-label="The path, the fight and the landing">
+        <h2>The path, the fight &amp; the landing</h2>
+        <p class="sub">Between the two sets of wheels, the feelings travel a path — pick its shape. The fight itself can <em>transmute</em> mid-story, the way Terminator's machine war becomes a fight against Fate.</p>
+        <div class="panel box">
+          <h3>Shape of the path</h3>
+          <div class="chips" id="shapeChips"></div>
+        </div>
+        <div class="grid2" style="margin-top:16px">
+          <div class="panel box">
+            <h3>Conflict — what the Character is up against</h3>
+            <div class="transmute">
+              <div class="field">
+                <label for="conflictStart">It starts as</label>
+                <select id="conflictStart"></select>
+              </div>
+              <span class="arrow" aria-hidden="true">→</span>
+              <div class="field">
+                <label for="conflictEnd">It ends as</label>
+                <select id="conflictEnd"></select>
+              </div>
+            </div>
+            <p class="note" id="conflictReadout" style="font-weight:600;color:var(--ink)"></p>
+            <p class="note">The classic seven from English class — Character vs. Character, Nature, Self, Society, Technology, Supernatural, Fate. Leave the second slot on “no transmutation” and the fight stays what it was. Pick a different ending conflict and the story has changed what it's <em>about</em> halfway through — Terminator 2's trick.</p>
+          </div>
+          <div class="panel box">
+            <h3>Ending — how the story lands</h3>
+            <div class="chips" id="endingChips"></div>
+            <p class="note">Tales from the Crypt ran seven seasons on one locked ending — the protagonist loses, every time. A fixed ending isn't a rut if the three feelings on top of it keep changing.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Spectra">
+        <h2>The spectra bolted on</h2>
+        <p class="sub">Ten dials that sit alongside the wheels, in three clusters. The middle cluster is the punchline: those three dials <em>are</em> the model — each one is the distance between two of your three parties, so setting them moves the wheels closer together or further apart.</p>
+        <div id="clusters"></div>
+      </section>
+
+      <section aria-label="Summary">
+        <h2>The summary</h2>
+        <p class="sub">The whole throw, gathered in one place — every wheel, arc, fight and dial, read back together.</p>
+        <div class="panel summary-panel">
+          <p class="sum-sentence" id="sumSentence"></p>
+          <p class="sum-genre" id="sumGenre"></p>
+          <div id="sumBody"></div>
+          <div class="sentence-actions">
+            <button type="button" id="copySummaryBtn">Copy the summary</button>
+            <span class="copied" id="copiedSummary" hidden>Copied.</span>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        Built on the Feelings Wheel: 7 core feelings, ~30 middle states, ~70 outer shades. At the core alone, two sets of three wheels × conflict × ending already gives millions of throws — zoom in only when one of them starts to breathe.
+      </footer>
+    </div>
+
+    <script>
+    (function(){
+      "use strict";
+
+      /* ---------- Feelings wheel data (from the wheel Adam supplied) ---------- */
+      var CORES = [
+        { name:"Fearful",   color:"#1f8ea3", mid:["Scared","Anxious","Insecure","Weak","Rejected","Threatened"],
+          outer:["Helpless","Frightened","Overwhelmed","Worried","Inadequate","Worthless","Insignificant","Excluded","Persecuted","Nervous","Exposed"] },
+        { name:"Angry",     color:"#6f74b8", mid:["Let down","Humiliated","Bitter","Mad","Aggressive","Frustrated","Distant","Critical"],
+          outer:["Betrayed","Resentful","Disrespected","Ridiculed","Indignant","Violated","Furious","Jealous","Provoked","Hostile","Infuriated","Annoyed","Withdrawn","Numb","Sceptical","Dismissive"] },
+        { name:"Disgusted", color:"#9b7bc0", mid:["Disapproving","Disappointed","Awful","Repelled"],
+          outer:["Judgmental","Embarrassed","Appalled","Revolted","Nauseated","Detestable","Horrified","Hesitant"] },
+        { name:"Sad",       color:"#c1667a", mid:["Lonely","Vulnerable","Despair","Guilty","Depressed","Hurt"],
+          outer:["Isolated","Abandoned","Victimised","Fragile","Grief","Powerless","Ashamed","Remorseful","Empty","Inferior","Disappointed","Embarrassed"] },
+        { name:"Happy",     color:"#e2725b", mid:["Playful","Content","Interested","Proud","Accepted","Powerful","Peaceful","Trusting","Optimistic"],
+          outer:["Cheeky","Free","Joyful","Curious","Inquisitive","Successful","Confident","Respected","Valued","Courageous","Creative","Loving","Thankful","Sensitive","Intimate","Hopeful","Inspired"] },
+        { name:"Surprised", color:"#e5a83c", mid:["Startled","Confused","Amazed","Excited"],
+          outer:["Shocked","Dismayed","Disillusioned","Perplexed","Astonished","Awe","Eager","Energetic"] },
+        { name:"Bad",       color:"#1fae94", mid:["Bored","Busy","Stressed","Tired"],
+          outer:["Indifferent","Apathetic","Pressured","Rushed","Overwhelmed","Out of control","Sleepy","Unfocused"] }
+      ];
+      function coreByName(n){ for(var i=0;i<CORES.length;i++) if(CORES[i].name===n) return CORES[i]; return CORES[4]; }
+
+      var PARTIES = [
+        { id:"author",    name:"Author",    color:"var(--author)" },
+        { id:"character", name:"Character", color:"var(--character)" },
+        { id:"reader",    name:"Reader",    color:"var(--reader)" }
+      ];
+      var WHO = {
+        start: { author:"the teller's stance — this is tone", character:"inside the scene, living it", reader:"the audience's feeling — this is mood" },
+        end:   { author:"the teller's stance at the close", character:"inside the scene, at the end", reader:"what the audience carries out the door" }
+      };
+
+      function blankStart(){
+        return {
+          author:    { core:"Happy", mid:"", outer:"", custom:"gleeful" },
+          character: { core:"Sad", mid:"Despair", outer:"", custom:"despair" },
+          reader:    { core:"Happy", mid:"", outer:"", custom:"delighted" }
+        };
+      }
+      function copySlots(src){
+        var out = {};
+        for(var k in src) out[k] = { core:src[k].core, mid:src[k].mid, outer:src[k].outer, custom:src[k].custom };
+        return out;
+      }
+      var state = {
+        start: blankStart(),
+        end: blankStart(),
+        shape:"Steady",
+        conflictStart:"Character vs. Fate",
+        conflictEnd:"",
+        ending:"loses"
+      };
+
+      function slot(which, p){ return state[which][p]; }
+      function feelingWord(which, p){
+        var s = slot(which, p);
+        return (s.custom || s.outer || s.mid || s.core).toLowerCase();
+      }
+      function moved(p){
+        var a = slot("start", p), b = slot("end", p);
+        return feelingWord("end", p) !== feelingWord("start", p) || b.core !== a.core;
+      }
+      function feelingPhrase(p){
+        var w = feelingWord("start", p);
+        return moved(p) ? (w + ", then " + feelingWord("end", p)) : w;
+      }
+      function cap(w){ return w.charAt(0).toUpperCase() + w.slice(1); }
+      function feelLabel(which, p){
+        var s = slot(which, p), w = feelingWord(which, p);
+        return cap(w) + (w !== s.core.toLowerCase() ? " (" + s.core + ")" : "");
+      }
+      function arcText(p){
+        return moved(p) ? feelLabel("start", p) + " → " + feelLabel("end", p) : feelLabel("start", p) + " — holds";
+      }
+
+      /* ---------- Endings ---------- */
+      var ENDINGS = [
+        { id:"triumph",  label:"Triumph",            phrase:"it ends in triumph" },
+        { id:"loses",    label:"Protagonist loses",  phrase:"it ends with the protagonist losing" },
+        { id:"doom",     label:"Doom",               phrase:"it ends in doom" },
+        { id:"bittersweet", label:"Bittersweet",     phrase:"it ends bittersweet" },
+        { id:"ambiguous", label:"Ambiguous",         phrase:"it ends ambiguously, unanswered" },
+        { id:"graded",   label:"Graded (report card)", phrase:"it ends graded, with a report card" },
+        { id:"pyrrhic",  label:"Pyrrhic victory",    phrase:"it ends in a victory that costs too much" },
+        { id:"quiet",    label:"Quiet win",          phrase:"it ends in a small, quiet win" },
+        { id:"cliff",    label:"Cliffhanger",        phrase:"it ends on a cliffhanger" },
+        { id:"alllose",  label:"Everyone loses",     phrase:"it ends with everyone losing" },
+        { id:"cycle",    label:"The cycle repeats",  phrase:"it ends where it began — the cycle repeats" }
+      ];
+      function endingPhrase(){ for(var i=0;i<ENDINGS.length;i++) if(ENDINGS[i].id===state.ending) return ENDINGS[i].phrase; return ENDINGS[0].phrase; }
+      function endingLabel(){ for(var i=0;i<ENDINGS.length;i++) if(ENDINGS[i].id===state.ending) return ENDINGS[i].label; return ENDINGS[0].label; }
+
+      /* ---------- Conflicts ---------- */
+      var CONFLICTS = [
+        "Character vs. Character","Character vs. Nature","Character vs. Self","Character vs. Society",
+        "Character vs. Technology","Character vs. Supernatural","Character vs. Fate",
+        "Society vs. Fate","Mini-Society vs. Fate","Character vs. God"
+      ];
+      function conflictText(){
+        return (state.conflictEnd && state.conflictEnd !== state.conflictStart)
+          ? state.conflictStart + " → " + state.conflictEnd
+          : state.conflictStart;
+      }
+
+      /* ---------- Wheels ---------- */
+      function polar(cx,cy,r,deg){ var a=(deg-90)*Math.PI/180; return [cx+r*Math.cos(a), cy+r*Math.sin(a)]; }
+      function wedge(cx,cy,r0,r1,a0,a1){
+        var p1=polar(cx,cy,r1,a0), p2=polar(cx,cy,r1,a1), p3=polar(cx,cy,r0,a1), p4=polar(cx,cy,r0,a0);
+        var laf = (a1-a0)>180?1:0;
+        return "M"+p1[0].toFixed(1)+" "+p1[1].toFixed(1)+" A"+r1+" "+r1+" 0 "+laf+" 1 "+p2[0].toFixed(1)+" "+p2[1].toFixed(1)+
+               " L"+p3[0].toFixed(1)+" "+p3[1].toFixed(1)+" A"+r0+" "+r0+" 0 "+laf+" 0 "+p4[0].toFixed(1)+" "+p4[1].toFixed(1)+" Z";
+      }
+      var NS = "http://www.w3.org/2000/svg";
+      var wheelEls = {};
+
+      function buildWheel(party, which){
+        var key = which + ":" + party.id;
+        var card = document.createElement("div");
+        card.className = "panel wheel-card";
+        card.style.setProperty("--pc", party.id==="author" ? "#b3541e" : party.id==="character" ? "#1f7a6d" : "#7a4a8c");
+
+        var head = document.createElement("div"); head.className="wheel-head";
+        head.innerHTML = "<span class='name-wrap'><h3>"+party.name+"</h3><span class='state-tag'>"+(which==="start"?"START":"END")+"</span></span><span class='who'>"+WHO[which][party.id]+"</span>";
+        card.appendChild(head);
+
+        var svg = document.createElementNS(NS,"svg");
+        svg.setAttribute("viewBox","0 0 240 240"); svg.setAttribute("class","wheel-svg");
+        svg.setAttribute("role","group"); svg.setAttribute("aria-label", party.name+" feelings wheel, "+(which==="start"?"starting state":"ending state"));
+        var seg = 360/CORES.length;
+        CORES.forEach(function(c,i){
+          var a0 = i*seg+1.2, a1=(i+1)*seg-1.2;
+          var path = document.createElementNS(NS,"path");
+          path.setAttribute("d", wedge(120,120,34,112,a0,a1));
+          path.setAttribute("fill", c.color); path.setAttribute("class","seg");
+          path.setAttribute("data-core", c.name);
+          path.setAttribute("tabindex","0"); path.setAttribute("role","button");
+          path.setAttribute("aria-label", party.name+" "+(which==="start"?"starts":"ends")+" feeling "+c.name);
+          path.addEventListener("click", function(){ pickCore(which, party.id, c.name); clearPresetActive(); });
+          path.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pickCore(which, party.id, c.name); clearPresetActive(); } });
+          svg.appendChild(path);
+          var mid = polar(120,120,76,(a0+a1)/2);
+          var t = document.createElementNS(NS,"text");
+          t.setAttribute("x", mid[0]); t.setAttribute("y", mid[1]+4);
+          var rot = ((a0+a1)/2);
+          t.setAttribute("transform","rotate("+(rot>90&&rot<270?rot+180:rot)+" "+mid[0]+" "+mid[1]+")");
+          t.textContent = c.name; svg.appendChild(t);
+        });
+        var pin = document.createElementNS(NS,"g"); pin.setAttribute("class","dartpin"); pin.style.display="none";
+        pin.innerHTML = "<circle r='13' fill='none' stroke='#fff' stroke-width='3'/><circle r='12' fill='none' stroke='rgba(0,0,0,.45)' stroke-width='1.5'/><circle r='4.5' fill='#c0272d'/><line x1='0' y1='0' x2='17' y2='-17' stroke='#c0272d' stroke-width='3.5' stroke-linecap='round'/>";
+        svg.appendChild(pin);
+        var hub = document.createElementNS(NS,"circle");
+        hub.setAttribute("cx",120); hub.setAttribute("cy",120); hub.setAttribute("r",30);
+        hub.setAttribute("style","fill:var(--panel2);stroke:var(--line)");
+        svg.appendChild(hub);
+        var hubT = document.createElementNS(NS,"text");
+        hubT.setAttribute("x",120); hubT.setAttribute("y",125);
+        hubT.setAttribute("style","fill:var(--ink);stroke:none;font-size:11px");
+        hubT.textContent = party.name.toUpperCase(); svg.appendChild(hubT);
+        card.appendChild(svg);
+
+        var now = document.createElement("div"); now.className="feeling-now";
+        now.innerHTML = "<div class='big'></div><div class='core-note'></div>";
+        card.appendChild(now);
+
+        var acts = document.createElement("div"); acts.className="wheel-actions";
+        var throwBtn = document.createElement("button"); throwBtn.type="button"; throwBtn.textContent="Throw a dart";
+        throwBtn.addEventListener("click", function(){ throwDart(which, party.id); clearPresetActive(); });
+        var zoomBtn = document.createElement("button"); zoomBtn.type="button"; zoomBtn.className="zoom-toggle";
+        zoomBtn.textContent="Zoom into the rings ↓";
+        acts.appendChild(throwBtn); acts.appendChild(zoomBtn);
+        card.appendChild(acts);
+
+        var zoom = document.createElement("div"); zoom.className="zoom";
+        zoom.innerHTML =
+          "<label>Middle ring — the state</label><select class='midSel' aria-label='"+party.name+" "+which+" middle ring'></select>"+
+          "<label>Outer ring — the shade</label><select class='outerSel' aria-label='"+party.name+" "+which+" outer ring'></select>"+
+          "<label>Or say it your way</label><select class='customSel' aria-label='"+party.name+" "+which+" custom word'></select>"+
+          "<p class='note'>Words like <em>gleeful</em> and <em>mocking</em> live just off the wheel's edge — the Author's stance often needs one.</p>";
+        card.appendChild(zoom);
+        zoomBtn.addEventListener("click", function(){
+          var open = zoom.classList.toggle("open");
+          zoomBtn.textContent = open ? "Back to the core ↑" : "Zoom into the rings ↓";
+        });
+
+        var midSel = zoom.querySelector(".midSel"), outerSel = zoom.querySelector(".outerSel"), customSel = zoom.querySelector(".customSel");
+        midSel.addEventListener("change", function(){ var s=slot(which,party.id); s.mid = midSel.value; if(midSel.value){ s.custom=""; } syncWheel(which, party.id); render(); clearPresetActive(); });
+        outerSel.addEventListener("change", function(){ var s=slot(which,party.id); s.outer = outerSel.value; if(outerSel.value){ s.custom=""; } syncWheel(which, party.id); render(); clearPresetActive(); });
+        customSel.addEventListener("change", function(){ slot(which,party.id).custom = customSel.value; syncWheel(which, party.id); render(); clearPresetActive(); });
+
+        wheelEls[key] = { card:card, svg:svg, pin:pin, now:now, midSel:midSel, outerSel:outerSel, customSel:customSel };
+        return card;
+      }
+
+      var CUSTOM_WORDS = ["","gleeful","mocking","delighted","despair","triumphant","amused","thrilled","moved","cold","reverent","affectionate","contemptuous","wry","earnest","fascinated","judging","proud","ashamed","hopeful","defiant","soothed","indignant"];
+      function fillZoom(which, partyId){
+        var els = wheelEls[which+":"+partyId], s = slot(which, partyId), c = coreByName(s.core);
+        els.midSel.innerHTML = "<option value=''>— core only —</option>" + c.mid.map(function(m){ return "<option"+(m===s.mid?" selected":"")+">"+m+"</option>"; }).join("");
+        els.outerSel.innerHTML = "<option value=''>— core only —</option>" + c.outer.map(function(m){ return "<option"+(m===s.outer?" selected":"")+">"+m+"</option>"; }).join("");
+        var words = CUSTOM_WORDS.slice();
+        if(s.custom && words.indexOf(s.custom)===-1) words.push(s.custom);
+        els.customSel.innerHTML = words.map(function(w){ return "<option value='"+w+"'"+(w===s.custom?" selected":"")+">"+(w||"— none —")+"</option>"; }).join("");
+      }
+
+      function syncWheel(which, partyId){
+        var els = wheelEls[which+":"+partyId], s = slot(which, partyId);
+        var segs = els.svg.querySelectorAll(".seg");
+        var idx = 0;
+        CORES.forEach(function(c,i){ if(c.name===s.core) idx=i; });
+        segs.forEach(function(p){
+          var on = p.getAttribute("data-core")===s.core;
+          p.classList.toggle("sel", on); p.classList.toggle("dim", !on);
+        });
+        var segA = 360/CORES.length, midA = idx*segA + segA/2;
+        var pos = polar(120,120,88,midA);
+        els.pin.setAttribute("transform","translate("+pos[0]+" "+pos[1]+")");
+        els.pin.style.display = "";
+        els.now.querySelector(".big").textContent = feelingWord(which, partyId);
+        els.now.querySelector(".core-note").textContent = "core: "+s.core + (s.mid||s.outer ? " · ring: "+(s.outer||s.mid) : "");
+        fillZoom(which, partyId);
+      }
+
+      function pickCore(which, partyId, core){
+        var s = slot(which, partyId);
+        s.core = core; s.mid=""; s.outer=""; s.custom="";
+        syncWheel(which, partyId); render();
+      }
+      function throwDart(which, partyId){
+        var els = wheelEls[which+":"+partyId], svg = els.svg;
+        svg.classList.add("spinning");
+        var ticks = 0;
+        var iv = setInterval(function(){
+          var c = CORES[Math.floor(Math.random()*CORES.length)];
+          var s = slot(which, partyId);
+          s.core = c.name; s.mid=""; s.outer=""; s.custom="";
+          syncWheel(which, partyId);
+          if(++ticks>9){ clearInterval(iv); svg.classList.remove("spinning"); render(); }
+        }, 70);
+      }
+
+      var wheelsBox = document.getElementById("wheels");
+      PARTIES.forEach(function(p){ wheelsBox.appendChild(buildWheel(p, "start")); });
+      var endWheelsBox = document.getElementById("endWheels");
+      PARTIES.forEach(function(p){ endWheelsBox.appendChild(buildWheel(p, "end")); });
+      document.getElementById("throwAll").addEventListener("click", function(){
+        PARTIES.forEach(function(p,i){ setTimeout(function(){ throwDart("start", p.id); }, i*160); });
+        clearPresetActive();
+      });
+      document.getElementById("throwEnd").addEventListener("click", function(){
+        PARTIES.forEach(function(p,i){ setTimeout(function(){ throwDart("end", p.id); }, i*160); });
+        clearPresetActive();
+      });
+      document.getElementById("matchStart").addEventListener("click", function(){
+        state.end = copySlots(state.start);
+        render(); clearPresetActive();
+      });
+
+      /* ---------- Path shape & ending chips ---------- */
+      var SHAPES = ["Steady","Slow burn","Sharp turn","Rollercoaster","Downhill slide","Uphill climb","Spiral","Fade out"];
+      var shapeBox = document.getElementById("shapeChips");
+      SHAPES.forEach(function(sh){
+        var b = document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=sh;
+        b.setAttribute("data-shape", sh);
+        b.addEventListener("click", function(){ state.shape = sh; syncChips(); render(); clearPresetActive(); });
+        shapeBox.appendChild(b);
+      });
+
+      var endBox = document.getElementById("endingChips");
+      ENDINGS.forEach(function(e){
+        var b = document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=e.label;
+        b.setAttribute("data-ending", e.id);
+        b.addEventListener("click", function(){ state.ending = e.id; syncChips(); render(); clearPresetActive(); });
+        endBox.appendChild(b);
+      });
+      function syncChips(){
+        shapeBox.querySelectorAll(".chip").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-shape")===state.shape); });
+        endBox.querySelectorAll(".chip").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-ending")===state.ending); });
+      }
+
+      /* ---------- Conflict selects ---------- */
+      var csSel = document.getElementById("conflictStart"), ceSel = document.getElementById("conflictEnd");
+      csSel.innerHTML = CONFLICTS.map(function(c){ return "<option>"+c+"</option>"; }).join("");
+      ceSel.innerHTML = "<option value=''>— no transmutation —</option>" + CONFLICTS.map(function(c){ return "<option>"+c+"</option>"; }).join("");
+      csSel.addEventListener("change", function(){ state.conflictStart = csSel.value; render(); clearPresetActive(); });
+      ceSel.addEventListener("change", function(){ state.conflictEnd = ceSel.value; render(); clearPresetActive(); });
+
+      /* ---------- Genre from the gaps ---------- */
+      function gapGenre(){
+        var a = state.start.author.core, c = state.start.character.core, r = state.start.reader.core;
+        var aw = feelingWord("start", "author"), cw = feelingWord("start", "character"), rw = feelingWord("start", "reader");
+        if(c==="Sad" && r==="Happy") return ["Dark comedy","The Character is in despair and the Reader is delighted by it. That gap — suffering on stage, pleasure in the seats — is the whole engine of dark comedy."];
+        if(c==="Fearful" && r==="Happy") return ["Horror","The Character's terror is the Reader's thrill. The Reader pays to feel the rush the Character would pay to escape."];
+        if(c==="Fearful" && r==="Fearful" && state.end.reader.core==="Happy") return ["Horror-comedy","Everyone starts scared — then the Reader lands in amusement while the Character is still in it. Incident Report's whole trick: the fear is real, and so is the laugh that follows it."];
+        if(c==="Fearful" && r==="Fearful") return ["Straight dread","Character and Reader are scared together, no gap to hide in. This is the lane Doom 3 lived in — powerful, and it gets old fast if nothing else moves."];
+        if(a==="Happy" && c==="Sad") return ["Black comedy / satire","The Author is gleeful while the Character suffers. Tales from the Crypt ran seven seasons on exactly this lock."];
+        if(c==="Happy" && r==="Sad") return ["Tearjerker","Joy on stage, ache in the seats. The Character doesn't know what the Reader can see coming."];
+        if(c==="Angry" && r==="Happy") return ["Catharsis romp","The Character rages and the Reader cheers them on. Revenge stories and rampages live here."];
+        if(c==="Happy" && r==="Happy" && a==="Happy") return ["Feel-good — the overplayed lane","All three parties feel the same warm thing. Earnest and likeable, and the most crowded throw on the board. It needs a weird trajectory or a strange ending to stand out."];
+        if(a===c && c===r) return ["Unified — no gaps","All three parties feel "+cw+" together. Direct and earnest; the interest has to come from the trajectory, the conflict, or the ending, because there's no gap doing work."];
+        if(a==="Disgusted" || aw==="mocking" || aw==="contemptuous") return ["Satire","The Author stands above the material, judging it. Whatever the Character feels, the teller's contempt frames it."];
+        if(c==="Surprised" || r==="Surprised") return ["Wonder / twist-driven","Surprise is in the circuit — the story runs on reveals. Works while the twists hold; the trajectory matters more than the landing."];
+        var ci = CORES.indexOf(coreByName(c)), ri = CORES.indexOf(coreByName(r));
+        var d = Math.min(Math.abs(ci-ri), 7-Math.abs(ci-ri));
+        if(d>=3) return ["Wide-gap story","Character ("+cw+") and Reader ("+rw+") sit nearly opposite on the wheel. Opposites generate their own tension — most durable genres are built on a gap this size."];
+        return ["Close-feelings story","The three feelings sit near each other on the wheel — a coherent, single-mood piece. Atmosphere and the spectra dials will do the heavy lifting."];
+      }
+
+      /* ---------- Sentence, read-back & summary ---------- */
+      var sentenceEl = document.getElementById("sentence"), genreEl = document.getElementById("genre"), trajEl = document.getElementById("trajLine");
+      var sumSentenceEl = document.getElementById("sumSentence"), sumGenreEl = document.getElementById("sumGenre"), sumBodyEl = document.getElementById("sumBody");
+      var spectraState = [];
+      function buildSentence(){
+        return conflictText()+": the Author feels "+feelingPhrase("author")+" about it, the Character feels "+feelingPhrase("character")+", the Reader feels "+feelingPhrase("reader")+" — and "+endingPhrase()+".";
+      }
+      function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+      function renderSummary(g){
+        sumSentenceEl.textContent = sentenceEl.textContent;
+        sumGenreEl.innerHTML = "<span class='g-name'>"+esc(g[0])+".</span> "+esc(g[1]);
+        var html = "";
+        html += "<div class='sum-sec'><h3>The three arcs</h3>";
+        PARTIES.forEach(function(p){
+          html += "<div class='sum-line'><span class='k' style='color:"+p.color+"'>"+p.name+"</span><span class='v'>"+esc(arcText(p.id))+"</span></div>";
+        });
+        html += "</div>";
+        html += "<div class='sum-sec'><h3>The fight &amp; the landing</h3>";
+        html += "<div class='sum-line'><span class='k'>Conflict</span><span class='v'>"+esc(conflictText())+((state.conflictEnd && state.conflictEnd!==state.conflictStart) ? " — the fight transmutes" : " — it holds from start to finish")+"</span></div>";
+        html += "<div class='sum-line'><span class='k'>Ending</span><span class='v'>"+esc(endingLabel())+"</span></div>";
+        html += "<div class='sum-line'><span class='k'>Path shape</span><span class='v'>"+esc(state.shape)+"</span></div>";
+        html += "</div>";
+        if(spectraState.length){
+          html += "<div class='sum-sec'><h3>The spectra</h3>";
+          var lastCluster = "";
+          spectraState.forEach(function(en){
+            if(en.cluster !== lastCluster){ html += "<p class='sum-cluster'>"+esc(en.cluster)+"</p>"; lastCluster = en.cluster; }
+            html += "<div class='sum-line'><span class='k'>"+esc(en.name)+"</span><span class='v'>"+esc(en.value)+"</span></div>";
+          });
+          html += "</div>";
+        }
+        sumBodyEl.innerHTML = html;
+      }
+      function summaryText(){
+        var g = gapGenre();
+        var lines = [];
+        lines.push("THE STORY SPACE — one throw");
+        lines.push(sentenceEl.textContent);
+        lines.push("");
+        lines.push("Genre from the gaps: "+g[0]+". "+g[1]);
+        lines.push("");
+        lines.push("The three arcs:");
+        PARTIES.forEach(function(p){ lines.push("  "+p.name+": "+arcText(p.id)); });
+        lines.push("");
+        lines.push("Conflict: "+conflictText()+((state.conflictEnd && state.conflictEnd!==state.conflictStart) ? " (transmutes)" : " (holds)"));
+        lines.push("Ending: "+endingLabel());
+        lines.push("Path shape: "+state.shape);
+        if(spectraState.length){
+          lines.push("");
+          lines.push("The spectra:");
+          spectraState.forEach(function(en){ lines.push("  "+en.name+": "+en.value); });
+        }
+        return lines.join("\n");
+      }
+      function render(){
+        var txt = buildSentence();
+        sentenceEl.textContent = txt.charAt(0).toUpperCase()+txt.slice(1);
+        var g = gapGenre();
+        genreEl.innerHTML = "<span class='g-name'>"+g[0]+".</span> "+g[1];
+        var parts = [];
+        PARTIES.forEach(function(p){ if(moved(p.id)) parts.push(p.name+": "+feelingWord("start", p.id)+" → "+feelingWord("end", p.id)); });
+        trajEl.textContent = (parts.length ? "Trajectory — "+parts.join(" · ")+" · " : "Trajectory — nobody moves; the feelings hold · ") + "Path shape: "+state.shape.toLowerCase()+".";
+        csSel.value = state.conflictStart; ceSel.value = state.conflictEnd || "";
+        var cr = document.getElementById("conflictReadout");
+        if(cr) cr.textContent = (state.conflictEnd && state.conflictEnd!==state.conflictStart)
+          ? "Conflict: "+state.conflictStart+" → "+state.conflictEnd+" — the fight transmutes."
+          : "Conflict: "+state.conflictStart+" — it holds from start to finish.";
+        syncChips();
+        ["start","end"].forEach(function(w){ PARTIES.forEach(function(p){ syncWheel(w, p.id); }); });
+        renderSummary(g);
+      }
+
+      function copyText(txt, noteEl){
+        function done(){ noteEl.hidden=false; setTimeout(function(){ noteEl.hidden=true; }, 2200); }
+        if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done, done); }
+        else { var ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(e){} document.body.removeChild(ta); done(); }
+      }
+      document.getElementById("copyBtn").addEventListener("click", function(){
+        copyText(sentenceEl.textContent, document.getElementById("copied"));
+      });
+      document.getElementById("copySummaryBtn").addEventListener("click", function(){
+        copyText(summaryText(), document.getElementById("copiedSummary"));
+      });
+
+      /* ---------- Presets ---------- */
+      var PRESETS = [
+        { name:"Tales from the Crypt", ending:"loses", conflictStart:"Character vs. Fate", conflictEnd:"",
+          author:{core:"Happy",custom:"gleeful"}, character:{core:"Sad",mid:"Despair",custom:"despair"}, reader:{core:"Happy",custom:"delighted"}, shape:"Steady" },
+        { name:"Incident Report", ending:"graded", conflictStart:"Character vs. Character", conflictEnd:"",
+          author:{core:"Happy",custom:"mocking"}, character:{core:"Fearful",mid:"Scared",thenCore:"Happy",thenCustom:"triumphant"}, reader:{core:"Fearful",mid:"Scared",thenCore:"Happy",thenCustom:"amused"}, shape:"Sharp turn" },
+        { name:"The Mending Shop", ending:"quiet", conflictStart:"Character vs. Self", conflictEnd:"",
+          author:{core:"Happy",mid:"Content",custom:"quietly proud"}, character:{core:"Sad",mid:"Lonely",thenCore:"Happy",thenCustom:"healing"}, reader:{core:"Happy",mid:"Peaceful",custom:"soothed"}, shape:"Slow burn" },
+        { name:"Blue Ribbon", ending:"triumph", conflictStart:"Character vs. Society", conflictEnd:"",
+          author:{core:"Happy",mid:"Playful",custom:"playful"}, character:{core:"Happy",mid:"Playful",thenCore:"Angry",thenCustom:"indignant"}, reader:{core:"Happy",custom:"amused"}, shape:"Rollercoaster" },
+        { name:"The Terminator", ending:"ambiguous", conflictStart:"Character vs. Technology", conflictEnd:"",
+          author:{core:"Fearful",custom:"cold and relentless"}, character:{core:"Fearful",mid:"Scared",thenCore:"Happy",thenCustom:"defiant"}, reader:{core:"Fearful",custom:"thrilled"}, shape:"Downhill slide" },
+        { name:"Terminator 2", ending:"bittersweet", conflictStart:"Character vs. Technology", conflictEnd:"Mini-Society vs. Fate",
+          author:{core:"Happy",mid:"Optimistic",custom:"hopeful"}, character:{core:"Fearful",mid:"Scared",thenCore:"Happy",thenCustom:"hopeful"}, reader:{core:"Happy",custom:"thrilled",thenCore:"Sad",thenCustom:"moved"}, shape:"Uphill climb" }
+      ];
+      var presetBox = document.getElementById("presets");
+      function clearPresetActive(){ presetBox.querySelectorAll(".preset-btn").forEach(function(b){ b.classList.remove("active"); }); }
+      PRESETS.forEach(function(pr){
+        var b = document.createElement("button"); b.type="button"; b.className="preset-btn"; b.textContent=pr.name;
+        b.addEventListener("click", function(){
+          ["author","character","reader"].forEach(function(id){
+            var d = pr[id]||{};
+            state.start[id] = { core:d.core||"Happy", mid:d.mid||"", outer:d.outer||"", custom:d.custom||"" };
+            if(d.thenCore){ state.end[id] = { core:d.thenCore, mid:"", outer:"", custom:d.thenCustom||"" }; }
+            else { state.end[id] = { core:state.start[id].core, mid:state.start[id].mid, outer:state.start[id].outer, custom:state.start[id].custom }; }
+          });
+          state.ending = pr.ending; state.conflictStart = pr.conflictStart; state.conflictEnd = pr.conflictEnd||"";
+          state.shape = pr.shape || "Sharp turn";
+          clearPresetActive(); b.classList.add("active");
+          render();
+        });
+        presetBox.appendChild(b);
+      });
+
+      /* ---------- Spectra ---------- */
+      var CLUSTERS = [
+        { title:"How it looks — the surface", why:"The surface changes the rules: the more realistic it looks, the stricter the Frying Pan Test gets — the Reader expects it to behave realistically too. The more stylized, the more the Reader projects themselves in. Simplification amplifies.",
+          dials:[
+            { name:"Representation", ends:["Stylized","Hyperreal"], stops:["Animated","Cartoon-real","WoW-like, in between","Grounded","Hyperreal (CoD)"], desc:"A cartoon face is universal; a photoreal face is one specific person." },
+            { name:"Density", ends:["Sparse","Busy"], stops:["Empty","Sparse","Balanced","Busy","Overwhelming"], desc:"How much is in the scene. Overwhelm vs. clarity." }
+          ]},
+        { title:"Where the Reader stands — the distances", why:"These three dials are the model itself: each one is the distance between two of the three parties. Push one to its end and two wheels merge into one person.",
+          dials:[
+            { name:"Point of view", badge:"Reader ↔ Character", ends:["Merged","Distant"], stops:["Merged — first person","Over-the-shoulder","Close third person","God-view","Detached observer"], desc:"First-person: the Reader is the Character. God-view: the Reader watches from outside." },
+            { name:"Agency", badge:"Reader ↔ Author", ends:["Passive","Authoring"], stops:["Passive — a film","Nudges only","Acts within rules — a game","Co-author","Authoring — a sandbox"], desc:"A film's Reader can't act at all. A sandbox's Reader writes the story." },
+            { name:"Directness", badge:"Author ↔ Reader", ends:["Sealed world","Talking to you"], stops:["Sealed world","The odd wink","A narrator is present","Occasional breaks","Talking straight to you"], desc:"How permeable the Author–Reader boundary is. Fourth-wall breaks live at the far end." }
+          ]},
+        { title:"How big the world is — the room the feelings play in", why:"Scope decides which feelings are even available: intimacy needs closeness, loneliness needs space. Consequence is the gravity dial — it sets how heavy every feeling on the wheels lands.",
+          dials:[
+            { name:"Scope", ends:["One room","Open world"], stops:["One room","One house","One town","A country","Open world / a universe"], desc:"Incident Report is one house. No Man's Sky is a universe." },
+            { name:"Stakes", ends:["A ribbon","The world"], stops:["A ribbon","A reputation","A livelihood","A life","The world"], desc:"Blue Ribbon proves small stakes can carry big feelings." },
+            { name:"Consequence", ends:["Cartoon death","Permanent death"], stops:["Cartoon death","Respawn","Setbacks stick","Scars remain","Permanent death"], desc:"Slapstick and respawn at one end; permadeath and grief at the other." },
+            { name:"Time", ends:["A night","A lifetime"], stops:["A night","A week","A season","Years","A lifetime / generations"], desc:"One night, or a saga. Tempo lives in the trajectory shape above." },
+            { name:"Moral clarity", ends:["Black-and-white","Ambiguous"], stops:["Black-and-white","A clear lean","Grey areas","Morally gray","Fully ambiguous"], desc:"Decides whether guilt and complicity are even on the wheel. Villain seats live at the ambiguous end." }
+          ]}
+      ];
+      var clusterBox = document.getElementById("clusters");
+      CLUSTERS.forEach(function(cl){
+        var box = document.createElement("div"); box.className="panel cluster";
+        box.innerHTML = "<div class='cluster-head'><h3>"+cl.title+"</h3></div><p class='sub' style='margin-bottom:4px'>"+cl.why+"</p>";
+        cl.dials.forEach(function(d){
+          var entry = { cluster: cl.title, name: d.name, value: d.stops[2] };
+          spectraState.push(entry);
+          var wrap = document.createElement("div"); wrap.className="dial";
+          var val = document.createElement("span"); val.className="dial-val";
+          var top = document.createElement("div"); top.className="dial-top";
+          var nm = document.createElement("span"); nm.className="dial-name"; nm.textContent=d.name;
+          if(d.badge){ var bd=document.createElement("span"); bd.className="dial-badge"; bd.textContent=d.badge; nm.appendChild(bd); }
+          top.appendChild(nm); top.appendChild(val); wrap.appendChild(top);
+          var rng = document.createElement("input"); rng.type="range"; rng.min="0"; rng.max="100"; rng.value="50";
+          rng.setAttribute("aria-label", d.name);
+          var ends = document.createElement("div"); ends.className="dial-ends";
+          ends.innerHTML = "<span>"+d.ends[0]+"</span><span>"+d.ends[1]+"</span>";
+          var desc = document.createElement("p"); desc.className="dial-desc"; desc.textContent=d.desc;
+          function upd(){ var i = Math.min(4, Math.floor(rng.value/20)); val.textContent = d.stops[i]; entry.value = d.stops[i]; }
+          rng.addEventListener("input", function(){ upd(); render(); });
+          upd();
+          wrap.appendChild(rng); wrap.appendChild(ends); wrap.appendChild(desc);
+          box.appendChild(wrap);
+        });
+        clusterBox.appendChild(box);
+      });
+
+      render();
+    })();
+    </script>
+  </body>
+</html>
