@@ -95,6 +95,18 @@
       .sentence-actions{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
       .copied{ color:var(--good); font-weight:600; font-size:.9rem; align-self:center; }
 
+      /* the sentence strip */
+      .premise-panel{ padding:20px 22px 18px; border-top:5px solid var(--accent); }
+      .premise-preview{ font-family:"IBM Plex Serif", Georgia, serif; font-size:clamp(1.3rem,3.4vw,1.85rem);
+        line-height:1.4; font-weight:600; margin:0 0 8px; }
+      .premise-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:2px 16px; }
+      .premise-field label{ display:block; font-size:.82rem; font-weight:600; color:var(--ink2); margin:12px 0 4px; }
+      .premise-field input[type="text"]{ font:inherit; width:100%; padding:7px 9px; border-radius:8px;
+        border:1px solid var(--line); background:var(--panel); color:var(--ink); }
+      .premise-field .custom-in{ margin-top:6px; }
+      .premise-direct{ margin-top:16px; border-top:1px dashed var(--line); padding-top:4px; }
+      .premise-direct .direct-val{ color:var(--accent); }
+
       /* path / conflict / ending */
       .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
       @media (max-width:760px){ .grid2{ grid-template-columns:1fr; } }
@@ -157,6 +169,67 @@
       <div class="preset-row" id="presets">
         <span class="lbl">Start from a known throw</span>
       </div>
+
+      <section aria-label="The sentence">
+        <h2>The sentence</h2>
+        <p class="sub">Before the feelings, the doing. Every game — and most stories — strips down to one plain sentence: a role, a verb, an object, somewhere. <em>Pac-Man eats pellets, dodges ghosts.</em> Say yours the same way. The verb is a set of choices, not a dial — pick one, or write your own. Decide how compound the sentence gets, name the setting, and choose how directly the doing happens.</p>
+        <div class="panel premise-panel">
+          <p class="premise-preview" id="premisePreview"></p>
+          <div class="premise-grid">
+            <div class="premise-field">
+              <label for="premiseRole">Who — the role</label>
+              <select id="premiseRole"></select>
+              <input type="text" id="premiseRoleCustom" class="custom-in" placeholder="Your own role — e.g. The lighthouse keeper" hidden>
+            </div>
+            <div class="premise-field">
+              <label for="premiseVerb1">The verb</label>
+              <select id="premiseVerb1"></select>
+              <input type="text" id="premiseVerb1Custom" class="custom-in" placeholder="Your own verb — base form, e.g. outrun" hidden>
+            </div>
+            <div class="premise-field">
+              <label for="premiseObject1">The object — what the verb lands on</label>
+              <input type="text" id="premiseObject1" placeholder="pellets">
+            </div>
+            <div class="premise-field">
+              <label>How compound is the sentence?</label>
+              <div class="chips" id="compoundChips" style="margin-top:2px">
+                <button type="button" class="chip" data-compound="1">One verb</button>
+                <button type="button" class="chip" data-compound="2">Two verbs</button>
+                <button type="button" class="chip" data-compound="3">Three verbs</button>
+              </div>
+            </div>
+            <div class="premise-field" id="premiseSecond" hidden>
+              <label for="premiseVerb2">Second verb — the “and also…”</label>
+              <select id="premiseVerb2"></select>
+              <input type="text" id="premiseVerb2Custom" class="custom-in" placeholder="Your own second verb" hidden>
+            </div>
+            <div class="premise-field" id="premiseObject2Wrap" hidden>
+              <label for="premiseObject2">Second object</label>
+              <input type="text" id="premiseObject2" placeholder="ghosts">
+            </div>
+            <div class="premise-field" id="premiseThird" hidden>
+              <label for="premiseVerb3">Third verb</label>
+              <select id="premiseVerb3"></select>
+              <input type="text" id="premiseVerb3Custom" class="custom-in" placeholder="Your own third verb" hidden>
+            </div>
+            <div class="premise-field" id="premiseObject3Wrap" hidden>
+              <label for="premiseObject3">Third object</label>
+              <input type="text" id="premiseObject3" placeholder="the maze itself">
+            </div>
+            <div class="premise-field">
+              <label for="premiseSetting">The setting — where &amp; when</label>
+              <select id="premiseSetting"></select>
+              <input type="text" id="premiseSettingCustom" class="custom-in" placeholder="Your own — e.g. in a lighthouse, one winter" hidden>
+            </div>
+          </div>
+          <div class="premise-field premise-direct">
+            <label for="premiseDirect">How the doing happens — <span class="direct-val" id="premiseDirectVal"></span></label>
+            <input type="range" id="premiseDirect" min="0" max="4" step="1" value="0" aria-label="Directness of the doing">
+            <div class="dial-ends"><span>By hand — you swing the pan</span><span>It happens around them</span></div>
+            <p class="dial-desc" id="premiseDirectDesc"></p>
+          </div>
+        </div>
+      </section>
 
       <section aria-label="Where they start">
         <h2>Where they start</h2>
@@ -301,7 +374,16 @@
         shape:"Steady",
         conflictStart:"Character vs. Fate",
         conflictEnd:"",
-        ending:"loses"
+        ending:"loses",
+        premise:{
+          role:"The keeper", roleCustom:"",
+          verb1:"mend", verb1Custom:"", object1:"broken things",
+          compound:2,
+          verb2:"judge", verb2Custom:"", object2:"strangers",
+          verb3:"hide", verb3Custom:"", object3:"secrets",
+          setting:"in a small town", settingCustom:"",
+          directness:0
+        }
       };
 
       function slot(which, p){ return state[which][p]; }
@@ -536,6 +618,131 @@
       csSel.addEventListener("change", function(){ state.conflictStart = csSel.value; render(); clearPresetActive(); });
       ceSel.addEventListener("change", function(){ state.conflictEnd = ceSel.value; render(); clearPresetActive(); });
 
+      /* ---------- The sentence (premise strip) ---------- */
+      var VERBS = ["eat","dodge","build","mend","judge","trap","hide","chase","guard","cook","hunt","find","flee","protect","trick","tend","steal","teach","explore","bury","outrun","forgive"];
+      var ROLES = ["The keeper","The wanderer","The hero","The cook","The detective","The kid","The survivor","The stranger","The shopkeeper","The monster","The ghost","The captain","You"];
+      var SETTINGS = ["in a small town","after the end","in a house at Christmas","inside a maze that rearranges itself","aboard a sinking ship","in a frontier town","in a haunted house","at a roadside diner, late at night","aboard a space station","in a village in deep winter","in a flooded city","with a traveling carnival","on one long road"];
+      var DIRECTNESS = [
+        { label:"By hand", desc:"You swing the pan yourself — hands on the work, nothing between the doer and the doing.", phrase:"the doing is by hand, with nothing between them and it" },
+        { label:"At arm's length", desc:"Tools, aim and timing — the doer still acts, but the tool lands the blow.", phrase:"the doing runs through tools they aim themselves" },
+        { label:"Set and sprung", desc:"Traps do the work — placed, left behind, and sprung later without the doer in the room.", phrase:"the doing is left to traps set earlier and sprung in their absence" },
+        { label:"By proxy", desc:"Minions, helpers or systems act on orders — the doer directs, others do.", phrase:"the doing is handed to minions who act on their orders" },
+        { label:"On its own", desc:"Weather, luck and the world do the doing — it happens around the character, barely touched.", phrase:"the doing mostly happens around them, barely touched by their hands" }
+      ];
+      function conjVerb(v, you){
+        v = (v || "").trim().toLowerCase();
+        if(!v) v = "act";
+        var parts = v.split(/\s+/), w = parts[0];
+        if(!you){
+          if(w === "have") w = "has";
+          else if(w === "be") w = "is";
+          else if(/(s|x|z|ch|sh)$/.test(w)) w = w + "es";
+          else if(/[^aeiou]y$/.test(w)) w = w.slice(0, -1) + "ies";
+          else if(/[^aeiou]o$/.test(w)) w = w + "es";
+          else w = w + "s";
+          parts[0] = w;
+        }
+        return parts.join(" ");
+      }
+      function premiseRole(){
+        var p = state.premise;
+        return p.role === "__custom__" ? (p.roleCustom.trim() || "The character") : p.role;
+      }
+      function premiseVerb(n){
+        var p = state.premise, sel = p["verb" + n];
+        return sel === "__custom__" ? (p["verb" + n + "Custom"].trim() || "act") : sel;
+      }
+      function premiseSetting(){
+        var p = state.premise;
+        if(p.setting !== "__custom__") return p.setting;
+        var t = p.settingCustom.trim();
+        if(!t) return "somewhere";
+        var first = t.split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, "");
+        var prep = ["in","on","at","aboard","after","before","during","under","inside","among","beyond","with"];
+        return prep.indexOf(first) >= 0 ? t : "in " + t;
+      }
+      function premiseClauseText(){
+        var p = state.premise, you = /^you\b/i.test(premiseRole()), out = [];
+        for(var i = 1; i <= p.compound; i++){
+          var obj = (p["object" + i] || "").trim();
+          out.push(conjVerb(premiseVerb(i), you) + (obj ? " " + obj : ""));
+        }
+        if(out.length === 1) return out[0];
+        if(out.length === 2) return out[0] + ", " + out[1];
+        return out[0] + ", " + out[1] + ", and " + out[2];
+      }
+      function roleCap(r){ return r.charAt(0).toUpperCase() + r.slice(1); }
+      function roleLower(r){
+        if(/^the /i.test(r)) return "the " + r.slice(4);
+        if(/^you$/i.test(r)) return "you";
+        return r;
+      }
+      function premiseSentence(){
+        return roleCap(premiseRole()) + " " + premiseClauseText() + " " + premiseSetting() + ".";
+      }
+      function premiseCore(){
+        return roleLower(premiseRole()) + " " + premiseClauseText() + " " + premiseSetting();
+      }
+      function fillPremiseSelect(id, options, current){
+        var sel = document.getElementById(id);
+        sel.innerHTML = options.map(function(o){ return "<option value='" + o + "'" + (o === current ? " selected" : "") + ">" + o + "</option>"; }).join("")
+          + "<option value='__custom__'" + (current === "__custom__" ? " selected" : "") + ">Write your own…</option>";
+      }
+      (function initPremise(){
+        var P = state.premise;
+        fillPremiseSelect("premiseRole", ROLES, P.role);
+        fillPremiseSelect("premiseVerb1", VERBS, P.verb1);
+        fillPremiseSelect("premiseVerb2", VERBS, P.verb2);
+        fillPremiseSelect("premiseVerb3", VERBS, P.verb3);
+        fillPremiseSelect("premiseSetting", SETTINGS, P.setting);
+        document.getElementById("premiseObject1").value = P.object1;
+        document.getElementById("premiseObject2").value = P.object2;
+        document.getElementById("premiseObject3").value = P.object3;
+        document.getElementById("premiseDirect").value = P.directness;
+        function bindSelect(id, key){
+          var sel = document.getElementById(id);
+          sel.addEventListener("change", function(){ state.premise[key] = sel.value; render(); clearPresetActive(); });
+          var inp = document.getElementById(id + "Custom");
+          if(inp) inp.addEventListener("input", function(){ state.premise[key + "Custom"] = inp.value; render(); });
+        }
+        bindSelect("premiseRole", "role");
+        bindSelect("premiseVerb1", "verb1");
+        bindSelect("premiseVerb2", "verb2");
+        bindSelect("premiseVerb3", "verb3");
+        bindSelect("premiseSetting", "setting");
+        [["premiseObject1","object1"],["premiseObject2","object2"],["premiseObject3","object3"]].forEach(function(pair){
+          var inp = document.getElementById(pair[0]);
+          inp.addEventListener("input", function(){ state.premise[pair[1]] = inp.value; render(); });
+        });
+        document.querySelectorAll("#compoundChips .chip").forEach(function(b){
+          b.addEventListener("click", function(){ state.premise.compound = parseInt(b.getAttribute("data-compound"), 10); render(); clearPresetActive(); });
+        });
+        document.getElementById("premiseDirect").addEventListener("input", function(e){
+          state.premise.directness = parseInt(e.target.value, 10); render();
+        });
+      })();
+      function syncPremise(){
+        var p = state.premise;
+        document.getElementById("premisePreview").textContent = premiseSentence();
+        document.getElementById("premiseRoleCustom").hidden = p.role !== "__custom__";
+        document.getElementById("premiseVerb1Custom").hidden = p.verb1 !== "__custom__";
+        document.getElementById("premiseVerb2Custom").hidden = p.verb2 !== "__custom__";
+        document.getElementById("premiseVerb3Custom").hidden = p.verb3 !== "__custom__";
+        document.getElementById("premiseSettingCustom").hidden = p.setting !== "__custom__";
+        document.getElementById("premiseSecond").hidden = p.compound < 2;
+        document.getElementById("premiseObject2Wrap").hidden = p.compound < 2;
+        document.getElementById("premiseThird").hidden = p.compound < 3;
+        document.getElementById("premiseObject3Wrap").hidden = p.compound < 3;
+        document.querySelectorAll("#compoundChips .chip").forEach(function(b){
+          b.classList.toggle("on", parseInt(b.getAttribute("data-compound"), 10) === p.compound);
+        });
+        var d = DIRECTNESS[p.directness];
+        document.getElementById("premiseDirectVal").textContent = d.label;
+        document.getElementById("premiseDirectDesc").textContent = d.desc;
+        var rng = document.getElementById("premiseDirect");
+        if(parseInt(rng.value, 10) !== p.directness) rng.value = p.directness;
+      }
+
       /* ---------- Genre from the gaps ---------- */
       function gapGenre(){
         var a = state.start.author.core, c = state.start.character.core, r = state.start.reader.core;
@@ -598,7 +805,8 @@
         }
         var ep = endingPhrase();
         var s5 = ep.charAt(0).toUpperCase() + ep.slice(1) + ", leaving the Character feeling " + feelingWord("end","character") + " and the Reader feeling " + feelingWord("end","reader") + " at the close.";
-        var sentences = [s1, s2, s3, s4, s5];
+        var sPrem = "Reduced to one sentence, the premise runs: " + premiseCore() + " — and " + DIRECTNESS[state.premise.directness].phrase + ".";
+        var sentences = [s1, sPrem, s2, s3, s4, s5];
         if(spectraState.length){
           var spec = {};
           spectraState.forEach(function(en){ spec[en.name] = en.value; });
@@ -612,6 +820,11 @@
         sumSentenceEl.textContent = sentenceEl.textContent;
         sumGenreEl.innerHTML = "<span class='g-name'>"+esc(g[0])+".</span> "+esc(g[1]);
         var html = "";
+        html += "<div class='sum-sec'><h3>The sentence</h3>";
+        html += "<div class='sum-line'><span class='k'>Premise</span><span class='v'>"+esc(premiseSentence())+"</span></div>";
+        html += "<div class='sum-line'><span class='k'>Setting</span><span class='v'>"+esc(roleCap(premiseSetting()))+"</span></div>";
+        html += "<div class='sum-line'><span class='k'>How the doing happens</span><span class='v'>"+esc(DIRECTNESS[state.premise.directness].label+" — "+DIRECTNESS[state.premise.directness].desc)+"</span></div>";
+        html += "</div>";
         html += "<div class='sum-sec'><h3>The three arcs</h3>";
         PARTIES.forEach(function(p){
           html += "<div class='sum-line'><span class='k' style='color:"+p.color+"'>"+p.name+"</span><span class='v'>"+esc(arcText(p.id))+"</span></div>";
@@ -639,6 +852,7 @@
         var lines = [];
         lines.push("THE STORY SPACE — one throw");
         lines.push(sentenceEl.textContent);
+        lines.push("The sentence: "+premiseSentence()+" ("+DIRECTNESS[state.premise.directness].label.toLowerCase()+" — "+DIRECTNESS[state.premise.directness].desc+")");
         lines.push("");
         lines.push("Genre from the gaps: "+g[0]+". "+g[1]);
         lines.push("");
@@ -672,6 +886,7 @@
           ? "Conflict: "+state.conflictStart+" → "+state.conflictEnd+" — the fight transmutes."
           : "Conflict: "+state.conflictStart+" — it holds from start to finish.";
         syncChips();
+        syncPremise();
         ["start","end"].forEach(function(w){ PARTIES.forEach(function(p){ syncWheel(w, p.id); }); });
         renderSummary(g);
       }
