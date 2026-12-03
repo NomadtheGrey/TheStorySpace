@@ -138,6 +138,9 @@
       .sum-line .k{ font-weight:600; min-width:168px; }
       .sum-cluster{ font-weight:700; font-size:.8rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ink2); margin:12px 0 2px; }
       .sum-cluster:first-of-type{ margin-top:4px; }
+      .sum-prose-wrap{ margin-top:22px; padding-top:18px; border-top:1px solid var(--line); }
+      .sum-prose-wrap > h3{ font-family:"IBM Plex Serif", Georgia, serif; font-size:1.08rem; margin-bottom:8px; }
+      .sum-prose{ font-family:"IBM Plex Serif", Georgia, serif; font-size:1.06rem; line-height:1.68; margin:0; max-width:72ch; }
 
       footer{ margin-top:36px; color:var(--ink2); font-size:.88rem; border-top:1px solid var(--line); padding-top:14px; }
       @media (prefers-reduced-motion: no-preference){
@@ -231,6 +234,10 @@
           <p class="sum-sentence" id="sumSentence"></p>
           <p class="sum-genre" id="sumGenre"></p>
           <div id="sumBody"></div>
+          <div class="sum-prose-wrap">
+            <h3>In plain words</h3>
+            <p class="sum-prose" id="sumProse"></p>
+          </div>
           <div class="sentence-actions">
             <button type="button" id="copySummaryBtn">Copy the summary</button>
             <span class="copied" id="copiedSummary" hidden>Copied.</span>
@@ -552,12 +559,55 @@
 
       /* ---------- Sentence, read-back & summary ---------- */
       var sentenceEl = document.getElementById("sentence"), genreEl = document.getElementById("genre"), trajEl = document.getElementById("trajLine");
-      var sumSentenceEl = document.getElementById("sumSentence"), sumGenreEl = document.getElementById("sumGenre"), sumBodyEl = document.getElementById("sumBody");
+      var sumSentenceEl = document.getElementById("sumSentence"), sumGenreEl = document.getElementById("sumGenre"), sumBodyEl = document.getElementById("sumBody"), sumProseEl = document.getElementById("sumProse");
       var spectraState = [];
       function buildSentence(){
         return conflictText()+": the Author feels "+feelingPhrase("author")+" about it, the Character feels "+feelingPhrase("character")+", the Reader feels "+feelingPhrase("reader")+" — and "+endingPhrase()+".";
       }
       function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+      function aOrAn(w){ return /^[aeiou]/i.test(w) ? "an" : "a"; }
+      function cleanStop(v){ return (v||"").split(" — ")[0].toLowerCase(); }
+      function buildProse(g){
+        var genreShort = g[0].split(" — ")[0].split(" / ")[0].trim();
+        var genreLower = genreShort.charAt(0).toLowerCase() + genreShort.slice(1);
+        var needsStory = ["Feel-good","Unified","Wonder","Straight dread"].indexOf(genreShort) !== -1;
+        var s1 = "This is " + aOrAn(genreLower) + " " + genreLower + (needsStory ? " story" : "") + " built around " + state.conflictStart + ".";
+        var s2 = "It opens with the Author feeling " + feelingWord("start","author") + ", the Character feeling " + feelingWord("start","character") + ", and the Reader feeling " + feelingWord("start","reader") + ".";
+        var shapeLower = state.shape.toLowerCase();
+        var movers = PARTIES.filter(function(p){ return moved(p.id); });
+        var stayers = PARTIES.filter(function(p){ return !moved(p.id); });
+        var s3;
+        if(movers.length){
+          var parts = movers.map(function(p){ return "the " + p.name + " moves from " + feelingWord("start", p.id) + " to " + feelingWord("end", p.id); });
+          var joined = parts.length === 1 ? parts[0] : parts.slice(0,-1).join(", ") + " and " + parts[parts.length-1];
+          s3 = "Following " + aOrAn(shapeLower) + " " + shapeLower + " path, " + joined + ".";
+          if(stayers.length){
+            var sp = stayers.map(function(p){ return "the " + p.name; });
+            var sj = sp.length === 1 ? sp[0] : sp.slice(0,-1).join(", ") + " and " + sp[sp.length-1];
+            var sw = stayers.map(function(p){ return feelingWord("start", p.id); }).join(" and ");
+            s3 += " Meanwhile " + sj + (stayers.length === 1 ? " holds" : " hold") + " steady, still feeling " + sw + ".";
+          }
+        } else {
+          s3 = "Following " + aOrAn(shapeLower) + " " + shapeLower + " path, none of the three shifts — those opening feelings hold all the way through, which gives the whole thing a locked-in feel.";
+        }
+        var s4;
+        if(state.conflictEnd && state.conflictEnd !== state.conflictStart){
+          s4 = "The fight itself changes along the way: it starts as " + state.conflictStart + " and ends as " + state.conflictEnd + ", so the story finishes being about a different fight than the one it opened with.";
+        } else {
+          s4 = "The fight — " + state.conflictStart + " — stays the same from start to finish, keeping the story focused on that one struggle throughout.";
+        }
+        var ep = endingPhrase();
+        var s5 = ep.charAt(0).toUpperCase() + ep.slice(1) + ", leaving the Character feeling " + feelingWord("end","character") + " and the Reader feeling " + feelingWord("end","reader") + " at the close.";
+        var sentences = [s1, s2, s3, s4, s5];
+        if(spectraState.length){
+          var spec = {};
+          spectraState.forEach(function(en){ spec[en.name] = en.value; });
+          if(spec["Scope"] && spec["Time"] && spec["Stakes"]){
+            sentences.push("The world around them is " + spec["Scope"].toLowerCase() + " in scope, the action spans " + spec["Time"].toLowerCase() + ", and what is at stake is " + spec["Stakes"].toLowerCase() + ".");
+          }
+        }
+        return sentences.join(" ");
+      }
       function renderSummary(g){
         sumSentenceEl.textContent = sentenceEl.textContent;
         sumGenreEl.innerHTML = "<span class='g-name'>"+esc(g[0])+".</span> "+esc(g[1]);
@@ -582,6 +632,7 @@
           html += "</div>";
         }
         sumBodyEl.innerHTML = html;
+        if(sumProseEl) sumProseEl.textContent = buildProse(g);
       }
       function summaryText(){
         var g = gapGenre();
@@ -590,6 +641,9 @@
         lines.push(sentenceEl.textContent);
         lines.push("");
         lines.push("Genre from the gaps: "+g[0]+". "+g[1]);
+        lines.push("");
+        lines.push("In plain words:");
+        lines.push(buildProse(g));
         lines.push("");
         lines.push("The three arcs:");
         PARTIES.forEach(function(p){ lines.push("  "+p.name+": "+arcText(p.id)); });
